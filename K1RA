@@ -1,0 +1,103 @@
+-- K1RA HUB - STEAL A BRAINROT
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- UI SETUP
+local K1RA = Instance.new("ScreenGui")
+K1RA.Name = "K1RA_Hub"
+K1RA.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, -250, 0.5, -200)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.Visible = false
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = K1RA
+
+-- Corner Rounding for "Bubble" look
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 20)
+Corner.Parent = MainFrame
+
+-- 1. K1 MASTER TOGGLE (Picture 1)
+local K1Button = Instance.new("TextButton")
+K1Button.Text = "K1"
+K1Button.Size = UDim2.new(0, 60, 0, 60)
+K1Button.Position = UDim2.new(0, 20, 0, 20)
+K1Button.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+K1Button.TextColor3 = Color3.fromRGB(255, 0, 0)
+K1Button.Font = Enum.Font.SourceSansBold
+K1Button.TextSize = 24
+K1Button.Parent = K1RA
+
+local K1Corner = Instance.new("UICorner")
+K1Corner.CornerRadius = UDim.new(1, 0) -- Circle
+K1Corner.Parent = K1Button
+
+-- BUBBLE POP ANIMATION
+local function toggleUI()
+    if not MainFrame.Visible then
+        MainFrame.Visible = true
+        MainFrame.Size = UDim2.new(0, 0, 0, 0)
+        TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.new(0, 500, 0, 400)}):Play()
+    else
+        local close = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
+        close:Play()
+        close.Completed:Connect(function() MainFrame.Visible = false end)
+    end
+end
+
+K1Button.MouseButton1Click:Connect(toggleUI)
+
+-- 2. CARPET TP BYPASS (Picture 3)
+local function tpBestWithCarpet()
+    local char = LocalPlayer.Character
+    local carpet = LocalPlayer.Backpack:FindFirstChild("Carpet") or char:FindFirstChild("Carpet")
+    
+    if carpet and char:FindFirstChild("HumanoidRootPart") then
+        char.Humanoid:EquipTool(carpet)
+        task.wait(0.1)
+        -- Tries to find the highest value brainrot in workspace
+        local target = workspace:FindFirstChild("Tralalero Tralala", true) or workspace:FindFirstChild("BestBrainrot", true)
+        if target then
+            char.HumanoidRootPart.CFrame = target.CFrame
+        end
+    end
+end
+
+-- 3. BUTTON CATEGORIES (Pictures 4-6)
+-- TAB: PLAYER (Speed, Jump, ESP)
+local PlayerTab = Instance.new("ScrollingFrame") -- Content for Player features
+-- Add Player ESP, Infinity Jump, Speed Boost here...
+
+-- TAB: ANTI (Picture 5 - Ragdoll, Lag, Sentry)
+local AntiTab = Instance.new("ScrollingFrame")
+-- Add Anti-Ragdoll, Anti-LAG, Anti-Sentry here...
+
+-- TAB: SERVER (Picture 6 - Server Hopper, Rejoin)
+local ServerTab = Instance.new("ScrollingFrame")
+-- Add Server Hopper and Rejoin buttons here...
+
+-- 4. DRAGGABLE UTILITY
+local function makeDraggable(obj)
+    local dragging, dragInput, dragStart, startPos
+    obj.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true; dragStart = input.Position; startPos = obj.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            local delta = input.Position - dragStart
+            obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    obj.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+end
+
+makeDraggable(MainFrame)
+makeDraggable(K1Button)
